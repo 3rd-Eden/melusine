@@ -1,0 +1,39 @@
+{
+  "name": "melusine",
+  "version": "0.1.0",
+  "description": "Compile Mermaid journey flowcharts into framework-agnostic test plans.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./src/index.js"
+    }
+  },
+  "bin": {
+    "melusine": "./src/cli.js"
+  },
+  "types": "./dist/index.d.ts",
+  "files": [
+    "src",
+    "dist",
+    "examples",
+    "README.md",
+    "SPEC.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "generate:example": "npm run generate:examples",
+    "generate:examples": "node src/cli.js compile examples/onboarding/journey.md --catalog examples/onboarding/catalog.js --out examples/onboarding/generated/onboarding.test.mjs && node src/cli.js compile examples/vending/journey.md --catalog examples/vending/catalog.js --out examples/vending/generated/vending.test.mjs && node src/cli.js compile examples/order-fulfillment/journey.md --catalog examples/order-fulfillment/catalog.js --out examples/order-fulfillment/generated/order-fulfillment.test.mjs",
+    "test": "npm run build && node --test test/*.test.js"
+  },
+  "dependencies": {
+    "yaml": "^2.8.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.8.0"
+  }
+}
