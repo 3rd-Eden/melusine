@@ -9,8 +9,19 @@
  * @typedef {import('./types.js').RunError} RunError
  * @typedef {import('./types.js').RunOptions} RunOptions
  * @typedef {import('./types.js').RunResult} RunResult
+ * @typedef {import('./types.js').RunScorerOptions} RunScorerOptions
+ * @typedef {import('./types.js').ScorerOutcome} ScorerOutcome
+ * @typedef {import('./types.js').ScorerReturn} ScorerReturn
  * @typedef {import('./types.js').ScoreStep} ScoreStep
  */
+/**
+ * Invoke and classify a scorer independently of a journey.
+ *
+ * @param {() => ScorerReturn | Promise<ScorerReturn>} invoke
+ * @param {RunScorerOptions} [options]
+ * @returns {Promise<ScorerOutcome>}
+ */
+export function runScorer(invoke: () => ScorerReturn | Promise<ScorerReturn>, { threshold }?: RunScorerOptions): Promise<ScorerOutcome>;
 /**
  * Execute a parsed journey directly against a reusable catalog.
  *
@@ -51,4 +62,7 @@ export type ParseResult = import("./types.js").ParseResult;
 export type RunError = import("./types.js").RunError;
 export type RunOptions = import("./types.js").RunOptions;
 export type RunResult = import("./types.js").RunResult;
+export type RunScorerOptions = import("./types.js").RunScorerOptions;
+export type ScorerOutcome = import("./types.js").ScorerOutcome;
+export type ScorerReturn = import("./types.js").ScorerReturn;
 export type ScoreStep = import("./types.js").ScoreStep;

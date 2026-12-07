@@ -21,7 +21,9 @@ test('build emits public declaration types from JSDoc', async () => {
 
   assert.match(indexDeclaration, /export \{ parse \}/);
   assert.match(indexDeclaration, /export \{ task, scorer/);
+  assert.match(indexDeclaration, /export \{ run, runText, runScorer/);
   assert.doesNotMatch(indexDeclaration, /export type Target/);
   assert.match(parseDeclaration, /export function parse/);
   assert.match(typesDeclaration, /export type RunResult/);
+  assert.match(typesDeclaration, /export type ScorerOutcome/);
 });

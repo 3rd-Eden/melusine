@@ -1,5 +1,6 @@
 // @ts-check
 
+import { AssertionError } from 'node:assert';
 import {
   expectedRole,
   getCatalogEntry,
@@ -25,8 +26,57 @@ import { selectDecisionEdge } from './walk.js';
  * @typedef {import('./types.js').RunError} RunError
  * @typedef {import('./types.js').RunOptions} RunOptions
  * @typedef {import('./types.js').RunResult} RunResult
+ * @typedef {import('./types.js').RunScorerOptions} RunScorerOptions
+ * @typedef {import('./types.js').ScorerOutcome} ScorerOutcome
+ * @typedef {import('./types.js').ScorerReturn} ScorerReturn
  * @typedef {import('./types.js').ScoreStep} ScoreStep
  */
+
+/**
+ * Invoke and classify a scorer independently of a journey.
+ *
+ * @param {() => ScorerReturn | Promise<ScorerReturn>} invoke
+ * @param {RunScorerOptions} [options]
+ * @returns {Promise<ScorerOutcome>}
+ */
+export async function runScorer(invoke, { threshold } = {}) {
+  if (typeof invoke !== 'function') {
+    throw new TypeError('runScorer() requires a function');
+  }
+  if (threshold !== undefined && !Number.isFinite(threshold)) {
+    throw new TypeError('runScorer() option `threshold` must be a finite number when provided');
+  }
+
+  let value;
+  try {
+    value = await invoke();
+  } catch (error) {
+    if (error instanceof AssertionError) {
+      const { message, actual, expected } = error;
+      return {
+        outcome: 'assertion_failure',
+        result: { pass: false, message, actual, expected },
+        diagnostic: message,
+      };
+    }
+    return {
+      outcome: 'execution_error',
+      error,
+      diagnostic: error instanceof Error ? error.message : String(error),
+    };
+  }
+
+  if (isGapSignal(value)) return { outcome: 'gap', gap: value };
+
+  const result = normalizeScoreResult(value, threshold);
+  if (result.pass) return { outcome: 'passed', result };
+
+  return {
+    outcome: 'assertion_failure',
+    result,
+    diagnostic: result.message ?? (value === false ? 'assertion returned false' : 'score did not pass'),
+  };
+}
 
 /**
  * Execute a parsed journey directly against a reusable catalog.
@@ -116,25 +166,23 @@ export async function run(parsed, catalog, options = {}) {
         break;
       }
     } else {
-      let rawScore;
-      try {
-        rawScore = await entry.run(call);
-        if (isGapSignal(rawScore)) {
-          collectGap(node, config.use, rawScore, gaps, steps);
-          break;
-        }
-      } catch (error) {
+      const scored = await runScorer(() => entry.run(call), { threshold: entry.threshold });
+      if (scored.outcome === 'gap') {
+        collectGap(node, config.use, scored.gap, gaps, steps);
+        break;
+      }
+      if (scored.outcome === 'execution_error') {
         const runError = {
           nodeId: node.id,
           entryKey: config.use,
-          message: error instanceof Error ? error.message : String(error),
+          message: scored.diagnostic,
         };
         errors.push(runError);
         steps.push({ type: 'error', node, entryKey: config.use, error: runError });
         break;
       }
 
-      const result = normalizeScoreResult(rawScore, entry.threshold);
+      const { result } = scored;
       const role = expectedRole(node, parsed.graph.start) === 'scorer' && node.kind === 'decision' ? 'decision' : 'outcome';
       /** @type {ScoreStep} */
       const scoreStep = {

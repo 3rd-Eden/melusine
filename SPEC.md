@@ -98,12 +98,23 @@ Scorers are project-owned. Melusine does not infer correctness from labels or sh
 
 Accepted scorer returns:
 
+- `undefined` for assertion functions that complete successfully without a return value
 - `boolean`
 - `{ pass, message?, actual?, expected? }`
+- `{ ok, message?, actual?, expected? }` where `ok` is a boolean and neither `pass` nor `score` is present
 - `number`
 - `{ score, threshold?, message?, actual?, expected? }`
 
 Numeric score results pass when `score >= threshold`. The default threshold is `1`.
+
+The standalone `runScorer(fn, { threshold }?)` and journey runner use the same execution and normalization. A scorer may be synchronous or asynchronous. `runScorer` resolves to one of four outcomes:
+
+- `passed` with the normalized `result`.
+- `assertion_failure` with a failed `result` and a `diagnostic`. Node `AssertionError` instances produce failed scores with their message, actual value, and expected value.
+- `execution_error` with the thrown `error` and a `diagnostic` for other callback exceptions.
+- `gap` with a returned `todo` or `hole` signal.
+
+Malformed scorer returns reject with a `TypeError`. In a journey, score outcomes appear in `scores[]`. Execution errors stop traversal and appear in `errors[]`.
 
 Decision scorer pass/fail selects a branch. `yes` and `no` labels are preferred; source order is the deterministic fallback. Outcome scorers determine whether the journey passes.
 
@@ -139,6 +150,7 @@ Core exports:
 - `hole`
 - `run`
 - `runText`
+- `runScorer`
 - `formatRunFailure`
 - `generateTest`
 
