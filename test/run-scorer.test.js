@@ -35,6 +35,25 @@ test('standalone execution passes, normalizes scores, and respects explicit verd
   });
 });
 
+test('standalone execution normalizes prototype verdicts', async () => {
+  class Verdict {
+    get ok() {
+      return false;
+    }
+  }
+
+  assert.deepEqual(await runScorer(() => new Verdict()), {
+    outcome: 'assertion_failure',
+    result: { pass: false },
+    diagnostic: 'score did not pass',
+  });
+});
+
+test('standalone execution rejects conflicting prototype verdicts', async () => {
+  const verdict = Object.assign(Object.create({ ok: false }), { pass: true });
+  await assert.rejects(runScorer(() => verdict), /invalid result.*`ok`/);
+});
+
 test('standalone execution preserves gaps and distinguishes execution errors from assertions', async () => {
   const error = new Error('fixture unavailable');
   assert.deepEqual(await runScorer(async () => { throw error; }), {

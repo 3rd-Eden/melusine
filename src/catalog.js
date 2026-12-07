@@ -294,7 +294,7 @@ export function normalizeScoreResult(value, entryThreshold) {
     throw new TypeError('scorer returned an invalid result');
   }
 
-  if (Object.hasOwn(value, 'ok')) {
+  if ('ok' in value) {
     if (typeof value.ok !== 'boolean' || 'pass' in value || 'score' in value) {
       throw new TypeError('scorer returned an invalid result: `ok` must be a boolean and used without `pass` or `score`');
     }
