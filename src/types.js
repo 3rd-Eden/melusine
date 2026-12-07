@@ -127,7 +127,7 @@
 /**
  * Raw values accepted from scorer functions before normalization.
  *
- * @typedef {boolean | number | StructuredScore | NumericScore | GapSignal} ScorerReturn
+ * @typedef {void | boolean | number | StructuredScore | AssertionScore | NumericScore | GapSignal} ScorerReturn
  */
 
 /**
@@ -135,6 +135,19 @@
  *
  * @typedef {object} StructuredScore
  * @property {boolean} pass
+ * @property {never} [ok]
+ * @property {string} [message]
+ * @property {unknown} [actual]
+ * @property {unknown} [expected]
+ */
+
+/**
+ * Explicit assertion verdict.
+ *
+ * @typedef {object} AssertionScore
+ * @property {boolean} ok
+ * @property {never} [pass]
+ * @property {never} [score]
  * @property {string} [message]
  * @property {unknown} [actual]
  * @property {unknown} [expected]
@@ -145,6 +158,7 @@
  *
  * @typedef {object} NumericScore
  * @property {number} score
+ * @property {never} [ok]
  * @property {number} [threshold]
  * @property {string} [message]
  * @property {unknown} [actual]
@@ -161,6 +175,22 @@
  * @property {string} [message] Optional failure or detail message.
  * @property {unknown} [actual] Optional actual value.
  * @property {unknown} [expected] Optional expected value.
+ */
+
+/**
+ * Classified outcome of running one scorer.
+ *
+ * @typedef {{ outcome: 'passed', result: ScoreResult }
+ *   | { outcome: 'assertion_failure', result: ScoreResult, diagnostic: string }
+ *   | { outcome: 'execution_error', error: unknown, diagnostic: string }
+ *   | { outcome: 'gap', gap: GapSignal }} ScorerOutcome
+ */
+
+/**
+ * Options for running a single scorer.
+ *
+ * @typedef {object} RunScorerOptions
+ * @property {number} [threshold] Default numeric score threshold.
  */
 
 /**

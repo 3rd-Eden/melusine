@@ -276,6 +276,10 @@ export function isGapSignal(value) {
  * @returns {ScoreResult}
  */
 export function normalizeScoreResult(value, entryThreshold) {
+  if (value === undefined) {
+    return { pass: true };
+  }
+
   if (typeof value === 'boolean') {
     return { pass: value };
   }
@@ -288,6 +292,13 @@ export function normalizeScoreResult(value, entryThreshold) {
 
   if (!isRecord(value)) {
     throw new TypeError('scorer returned an invalid result');
+  }
+
+  if ('ok' in value) {
+    if (typeof value.ok !== 'boolean' || 'pass' in value || 'score' in value) {
+      throw new TypeError('scorer returned an invalid result: `ok` must be a boolean and used without `pass` or `score`');
+    }
+    return withScoreDetails({ pass: value.ok }, value);
   }
 
   if (typeof value.pass === 'boolean') {

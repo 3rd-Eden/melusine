@@ -212,6 +212,7 @@ Important exports:
 - `task(fn, options)` defines a reusable action.
 - `scorer(fn, options)` defines a reusable check.
 - `runText(text, catalog)` parses and executes a journey.
+- `runScorer(fn, options)` executes a single check with the same scoring rules as a journey.
 - `parse(text)` returns the graph, frontmatter, and diagnostics.
 - `generateTest(options)` creates a generated wrapper string.
 
@@ -220,12 +221,37 @@ Scorers can return:
 ```js
 true
 false
+undefined
 { pass: true, message: 'ok', actual, expected }
+{ ok: false, message: 'missing receipt' }
 0.8
 { score: 0.8, threshold: 0.7 }
 ```
 
 Numeric scores pass when `score >= threshold`. The default threshold is `1`.
+Returning `undefined` passes, so a function can call `node:assert` and finish without an explicit return. An `ok` verdict must be a boolean and used without `pass` or `score`.
+
+### Running a scorer directly
+
+```js
+import assert from 'node:assert/strict';
+import { runScorer } from 'melusine';
+
+const outcome = await runScorer(() => {
+  assert.equal(actualReceipt, expectedReceipt);
+});
+```
+
+The callback can be synchronous or asynchronous. Pass a default numeric threshold with `runScorer(fn, { threshold })`.
+
+| `outcome` | Fields | Meaning |
+|---|---|---|
+| `passed` | `result` | The normalized score passed. |
+| `assertion_failure` | `result`, `diagnostic` | The normalized score failed or the callback threw a Node `AssertionError`. |
+| `execution_error` | `error`, `diagnostic` | The callback threw or rejected. `error` holds the original value. |
+| `gap` | `gap` | The callback returned `todo(reason)` or `hole(reason)`. |
+
+A failed Node assertion preserves its message, actual value, and expected value in the score. Invalid return shapes reject with a `TypeError`.
 
 ## Examples
 

@@ -2,7 +2,7 @@
 
 export { parse } from './parse.js';
 export { task, scorer, todo, hole, normalizeScoreResult, validateCatalog } from './catalog.js';
-export { run, runText, formatRunFailure } from './run.js';
+export { run, runText, runScorer, formatRunFailure } from './run.js';
 export { compile, compileText } from './compile.js';
 export { generateTest } from './generate.js';
 export * from './types.js';

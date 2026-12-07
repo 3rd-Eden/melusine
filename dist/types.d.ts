@@ -197,12 +197,24 @@ export type TaskHandler = (input: CatalogCall) => unknown | GapSignal | Promise<
 /**
  * Raw values accepted from scorer functions before normalization.
  */
-export type ScorerReturn = boolean | number | StructuredScore | NumericScore | GapSignal;
+export type ScorerReturn = void | boolean | number | StructuredScore | AssertionScore | NumericScore | GapSignal;
 /**
  * Structured pass/fail scorer result.
  */
 export type StructuredScore = {
     pass: boolean;
+    ok?: undefined;
+    message?: string | undefined;
+    actual?: unknown;
+    expected?: unknown;
+};
+/**
+ * Explicit assertion verdict.
+ */
+export type AssertionScore = {
+    ok: boolean;
+    pass?: undefined;
+    score?: undefined;
     message?: string | undefined;
     actual?: unknown;
     expected?: unknown;
@@ -212,6 +224,7 @@ export type StructuredScore = {
  */
 export type NumericScore = {
     score: number;
+    ok?: undefined;
     threshold?: number | undefined;
     message?: string | undefined;
     actual?: unknown;
@@ -245,6 +258,33 @@ export type ScoreResult = {
      * Optional expected value.
      */
     expected?: unknown;
+};
+/**
+ * Classified outcome of running one scorer.
+ */
+export type ScorerOutcome = {
+    outcome: "passed";
+    result: ScoreResult;
+} | {
+    outcome: "assertion_failure";
+    result: ScoreResult;
+    diagnostic: string;
+} | {
+    outcome: "execution_error";
+    error: unknown;
+    diagnostic: string;
+} | {
+    outcome: "gap";
+    gap: GapSignal;
+};
+/**
+ * Options for running a single scorer.
+ */
+export type RunScorerOptions = {
+    /**
+     * Default numeric score threshold.
+     */
+    threshold?: number | undefined;
 };
 /**
  * Function wrapped by `scorer(...)`.

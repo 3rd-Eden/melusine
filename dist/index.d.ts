@@ -19,5 +19,5 @@ export type Gap = import("./types.js").Gap;
 export type RunResult = import("./types.js").RunResult;
 export type RunOptions = import("./types.js").RunOptions;
 export { task, scorer, todo, hole, normalizeScoreResult, validateCatalog } from "./catalog.js";
-export { run, runText, formatRunFailure } from "./run.js";
+export { run, runText, runScorer, formatRunFailure } from "./run.js";
 export { compile, compileText } from "./compile.js";
